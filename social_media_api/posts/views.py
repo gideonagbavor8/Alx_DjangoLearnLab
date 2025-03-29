@@ -59,6 +59,9 @@ class PostViewSet(viewsets.ModelViewSet):
 
 
 class FollowUserView(generics.GenericAPIView):
+    """
+    View to allow a user to follow another user.
+    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request, user_id):
@@ -69,6 +72,9 @@ class FollowUserView(generics.GenericAPIView):
         return Response({'error': 'You cannot follow yourself'}, status=status.HTTP_400_BAD_REQUEST)
 
 class UnfollowUserView(generics.GenericAPIView):
+    """
+    View to allow a user to unfollow another user.
+    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request, user_id):
@@ -77,7 +83,6 @@ class UnfollowUserView(generics.GenericAPIView):
             request.user.following.remove(user_to_unfollow)
             return Response({'message': f'You have unfollowed {user_to_unfollow.username}'}, status=status.HTTP_200_OK)
         return Response({'error': 'You cannot unfollow yourself'}, status=status.HTTP_400_BAD_REQUEST)
-
 class FeedView(APIView):
     permission_classes = [IsAuthenticated]
 
