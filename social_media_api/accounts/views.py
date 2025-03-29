@@ -1,10 +1,14 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
 from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from .serializers import UserSerializer, LoginSerializer
-# from posts.models import Post
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from rest_framework.generics import RetrieveUpdateAPIView
+from .models import CustomUser
+from .models import Post
+from rest_framework import generics, status
 
 
 class RegisterView(APIView):
@@ -29,11 +33,6 @@ class LoginView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.generics import RetrieveUpdateAPIView
-from .models import CustomUser
-from .serializers import UserSerializer
-
 class UserProfileView(RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
     queryset = CustomUser.objects.all()
@@ -43,37 +42,31 @@ class UserProfileView(RetrieveUpdateAPIView):
         return self.request.user
 
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from django.shortcuts import get_object_or_404
-from .models import CustomUser
-
-class FollowUserView(APIView):
+class FollowUserView(generics.GenericAPIView):
+    """
+    View to allow a user to follow another user.
+    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request, user_id):
         user_to_follow = get_object_or_404(CustomUser, id=user_id)
         if user_to_follow != request.user:
             request.user.following.add(user_to_follow)
-            return Response({'message': f'You are now following {user_to_follow.username}'}, status=200)
-        return Response({'error': 'You cannot follow yourself'}, status=400)
+            return Response({'message': f'You are now following {user_to_follow.username}'}, status=status.HTTP_200_OK)
+        return Response({'error': 'You cannot follow yourself'}, status=status.HTTP_400_BAD_REQUEST)
 
-class UnfollowUserView(APIView):
+class UnfollowUserView(generics.GenericAPIView):
+    """
+    View to allow a user to unfollow another user.
+    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request, user_id):
         user_to_unfollow = get_object_or_404(CustomUser, id=user_id)
         if user_to_unfollow != request.user:
             request.user.following.remove(user_to_unfollow)
-            return Response({'message': f'You have unfollowed {user_to_unfollow.username}'}, status=200)
-        return Response({'error': 'You cannot unfollow yourself'}, status=400)
-
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from .models import Post
+            return Response({'message': f'You have unfollowed {user_to_unfollow.username}'}, status=status.HTTP_200_OK)
+        return Response({'error': 'You cannot unfollow yourself'}, status=status.HTTP_400_BAD_REQUEST)
 
 class FeedView(APIView):
     permission_classes = [IsAuthenticated]
