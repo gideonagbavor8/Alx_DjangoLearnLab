@@ -3,7 +3,7 @@ from rest_framework.authtoken.models import Token
 from .serializers import UserSerializer, LoginSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import permissions
 from django.shortcuts import get_object_or_404
 from rest_framework.generics import RetrieveUpdateAPIView
 from .models import CustomUser
@@ -34,7 +34,7 @@ class LoginView(APIView):
 
 
 class UserProfileView(RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
 
@@ -46,7 +46,7 @@ class FollowUserView(generics.GenericAPIView):
     """
     View to allow a user to follow another user.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, user_id):
         user_to_follow = get_object_or_404(CustomUser, id=user_id)
@@ -59,7 +59,7 @@ class UnfollowUserView(generics.GenericAPIView):
     """
     View to allow a user to unfollow another user.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, user_id):
         user_to_unfollow = get_object_or_404(CustomUser, id=user_id)
@@ -69,7 +69,7 @@ class UnfollowUserView(generics.GenericAPIView):
         return Response({'error': 'You cannot unfollow yourself'}, status=status.HTTP_400_BAD_REQUEST)
 
 class FeedView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         followed_users = request.user.following.all()
