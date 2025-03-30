@@ -7,7 +7,7 @@ from rest_framework import permissions
 from django.shortcuts import get_object_or_404
 from rest_framework.generics import RetrieveUpdateAPIView
 from .models import CustomUser
-from .models import Post, Like
+from posts.models import Post
 from rest_framework import generics, status
 
 

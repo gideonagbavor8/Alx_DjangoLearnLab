@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework import permissions
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.filters import SearchFilter
-from .models import Post, Comment, Like
+from posts.models import Post, Comment, Like
 from .serializers import PostSerializer, CommentSerializer
 from .permissions import IsAuthorOrReadOnly
 from rest_framework.views import APIView
@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.filters import SearchFilter
 from notifications.models import Notification
-from rest_framework import generics, status
+from rest_framework import status
 
 
 
