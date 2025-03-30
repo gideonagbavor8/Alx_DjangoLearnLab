@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework import permissions
+from rest_framework import permissions, generics
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.filters import SearchFilter
 from posts.models import Post, Comment, Like
@@ -74,7 +74,7 @@ class LikePostView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        post = get_object_or_404(Post, pk=pk)
+        post = generics.get_object_or_404(Post, pk=pk)
         like, created = Like.objects.get_or_create(user=request.user, post=post)
         if created:
             # Create a notification for the post author
@@ -92,7 +92,7 @@ class UnlikePostView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
-        post = get_object_or_404(Post, pk=pk)
+        post = generics.get_object_or_404(Post, pk=pk)
         like = Like.objects.filter(user=request.user, post=post).first()
         if like:
             like.delete()
